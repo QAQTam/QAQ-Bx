@@ -25,3 +25,6 @@
 # Python 缓存
 __pycache__/
 *.pyc
+
+# GPUI 版（独立 workspace）构建产物
+/gpui-version/target/

@@ -1,0 +1,60 @@
+[package]
+name = "qaq-bx-gpui"
+version = "0.9.0"
+edition = "2024"
+license = "MIT"
+description = "QAQ-Bx（GPUI 版）：Linux 下的哔哩哔哩桌面三方客户端"
+publish = false
+
+# 独立工作区：父仓工作区带有 Windows-only 的 path 依赖（windows-sys / windows /
+# windows-reactor 指向 D:/...），在 Linux 上无法解析。这里只复用与平台无关的
+# 契约层 crate，因此必须自带 workspace 根。
+[workspace]
+
+[[bin]]
+name = "qaq-bx-gpui"
+path = "src/main.rs"
+
+[dependencies]
+# GPUI 生态：gpui-kit 是门面（gpui-pre + gpui-base + gpui-component + 图标素材）。
+gpui-kit = { version = "0.11.0", features = ["component", "assets"] }
+# 门面只做 re-export，不把底层的 crate 名带进 extern prelude；这两条显式声明
+# 让 `gpui::` 与 `gpui_kit_assets::` 路径可用。版本与 gpui-kit 0.11.0 内部一致
+# （gpui-pre 的 lib 名就是 `gpui`），cargo 会统一到同一份编译产物，不产生双份。
+gpui-pre = "=0.3.14"
+gpui-kit-assets = "0.11.0"
+# Ely 组件库（MIT）：主题令牌 / 表单 / 覆盖层 / 列表 / 动效等 14 章已发货组件。
+# 它钉同一快照 gpui-pre =0.3.14，官方声明与 gpui-kit 0.11.0 同窗共存
+# （上游 commit fc71e96 "Ely resolves beside GPUI Kit 0.11.0"）。
+# rev 钉死：0f9d1c7 "CommentSidebar: a picked resolved thread shows no reply box"。
+ely-core = { git = "https://github.com/ELY-Open-Source/Ely-GPUI-Components", rev = "0f9d1c7e3430573ab4ded61881aec956bf65dde6" }
+# 契约层：feed / search / reply / player / credentials / auth / settings 全复用，
+# 与 Windows 版共享同一份 B 站接口口径（api/openapi 为锚）。
+qaq-bx-core = { path = "../crates/qaq-bx-core" }
+# 扫码登录插件（QR generate/poll + Cookie 落盘），与 Windows 版同源。
+qaq-bx-plugin-login = { path = "../crates/qaq-bx-plugin-login" }
+
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "gzip"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time"] }
+url = "2"
+log = "0.4"
+
+[dev-dependencies]
+tempfile = "3"
+# 无头 UI 测试：gpui-kit 的 test-support 提供 TestAppContext / render_frame /
+# 元素查询（resolver 3 下不会把该 feature 漏进正常构建）。
+gpui-kit = { version = "0.11.0", features = ["test-support"] }
+
+# 依赖树很重（gpui + tree-sitter + syntect），默认 release 太慢；debug 包留符号即可。
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"

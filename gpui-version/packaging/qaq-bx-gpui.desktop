@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=QAQ-Bx
+Name[zh_CN]=QAQ-Bx
+GenericName=Bilibili Client
+GenericName[zh_CN]=哔哩哔哩客户端
+Comment=Third-party Bilibili desktop client built with GPUI
+Comment[zh_CN]=用 GPUI 构建的哔哩哔哩桌面三方客户端
+Exec=qaq-bx-gpui
+TryExec=qaq-bx-gpui
+Icon=qaq-bx
+Terminal=false
+Categories=AudioVideo;Video;Player;Network;
+Keywords=bilibili;video;danmaku;b站;哔哩哔哩;
+StartupNotify=true
+StartupWMClass=qaq-bx

@@ -1,0 +1,41 @@
+# QAQ-Bx · GPUI 版（Linux）
+#
+# 本目录是独立 workspace，这里的 recipe 只跑 Linux 侧构建；
+# 父仓的 justfile 仍然是 Windows/AppX 的打包入口。
+default:
+    @just --list
+
+# 构建 debug 包（依赖已按 opt-level=2 编译，本包 opt-level=1，可调试）
+build:
+    cargo build
+
+# 直接运行（需要图形会话；无图形会话用 selfcheck）
+run:
+    cargo run
+
+# 发布包（thin LTO）
+release:
+    cargo build --release
+
+# 全部测试：单元 + 契约 + 自检 + 无头 UI 渲染
+test:
+    cargo test
+
+# 实网冒烟（匿名接口，不涉及登录态）
+test-net:
+    cargo test --test net_smoke -- --ignored --test-threads=1
+
+# 无图形环境的装配自检
+selfcheck:
+    cargo run -- --selfcheck
+
+# 装到 ~/.local/bin + 桌面项 + 图标
+install: release
+    ./scripts/install.sh
+
+fmt:
+    cargo fmt --all
+
+# 依赖图很大，clippy 冷启动较慢；单独入口按需跑
+lint:
+    cargo clippy --all-targets
